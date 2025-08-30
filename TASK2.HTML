@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>My Time</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    text-align: center;
+    background: radial-gradient(circle at center, #FFD700 0%, #b8860b 30%, #000000 100%);
+    color: white;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+  }
+  .stopwatch-container {
+    background: rgba(255, 255, 255, 0.08);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 4px 25px rgba(0,0,0,0.4);
+    backdrop-filter: blur(8px);
+    width: 350px;
+  }
+  h1 {
+    margin-bottom: 15px;
+    font-weight: 600;
+  }
+  #display {
+    font-size: 3em;
+    margin: 15px 0;
+    letter-spacing: 2px;
+  }
+  .buttons button {
+    padding: 10px 20px;
+    margin: 5px;
+    font-size: 1em;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    color: white;
+    transition: 0.2s ease-in-out;
+  }
+  .start { background: #28a745; }
+  .pause { background: #f39c12; }
+  .reset { background: #e74c3c; }
+  .lap { background: #3498db; }
+  .buttons button:hover {
+    transform: scale(1.05);
+    opacity: 0.9;
+  }
+  #laps {
+    text-align: left;
+    list-style: none;
+    padding: 0;
+    margin-top: 15px;
+    max-height: 150px;
+    overflow-y: auto;
+  }
+  #laps li {
+    background: rgba(255, 255, 255, 0.12);
+    padding: 8px;
+    border-radius: 6px;
+    margin-bottom: 5px;
+    font-size: 0.95em;
+  }
+</style>
+</head>
+<body>
+  <div class="stopwatch-container">
+    <h1>The Stopwatch</h1>
+    <div id="display">00:00:00</div>
+    <div class="buttons">
+      <button class="start" onclick="startStop()">Start</button>
+      <button class="pause" onclick="pause()">Pause</button>
+      <button class="reset" onclick="reset()">Reset</button>
+      <button class="lap" onclick="lap()">Lap</button>
+    </div>
+    <ul id="laps"></ul>
+  </div>
+
+<script>
+  let startTime, updatedTime, difference = 0, tInterval;
+  let running = false;
+  let lapCounter = 1;
+
+  function startStop() {
+    if (!running) {
+      startTime = new Date().getTime() - difference;
+      tInterval = setInterval(getShowTime, 1);
+      running = true;
+    }
+  }
+  function pause() {
+    clearInterval(tInterval);
+    running = false;
+  }
+  function reset() {
+    clearInterval(tInterval);
+    running = false;
+    difference = 0;
+    document.getElementById('display').innerHTML = "00:00:00";
+    document.getElementById('laps').innerHTML = "";
+    lapCounter = 1;
+  }
+  function lap() {
+    if (running) {
+      let lapTime = document.getElementById('display').innerHTML;
+      let li = document.createElement('li');
+      li.textContent = `Lap ${lapCounter}: ${lapTime}`;
+      document.getElementById('laps').appendChild(li);
+      lapCounter++;
+    }
+  }
+  function getShowTime() {
+    updatedTime = new Date().getTime();
+    difference = updatedTime - startTime;
+    let hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
+    let minutes = Math.floor((difference / (1000 * 60)) % 60);
+    let seconds = Math.floor((difference / 1000) % 60);
+    hours = (hours < 10) ? "0" + hours : hours;
+    minutes = (minutes < 10) ? "0" + minutes : minutes;
+    seconds = (seconds < 10) ? "0" + seconds : seconds;
+    document.getElementById('display').innerHTML = `${hours}:${minutes}:${seconds}`;
+  }
+</script>
+</body>
+</html>
